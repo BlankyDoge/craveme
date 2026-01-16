@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"craveme-app","appId":"1:648774369736:android:89ca62e451311bff00c0fd","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"craveme-app","configurations":{"android":"1:648774369736:android:89ca62e451311bff00c0fd","web":"1:648774369736:web:465ff99dc6d6034100c0fd"}}}}}}
