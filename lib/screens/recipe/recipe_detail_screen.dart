@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/recipe_model.dart';
 import '../../services/tasty_api_service.dart';
+import '../../services/firestore_service.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final int recipeId;
@@ -14,157 +15,128 @@ class RecipeDetailScreen extends StatefulWidget {
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   final TastyApiService _apiService = TastyApiService();
+  final FirestoreService _firestoreService = FirestoreService();
 
-  bool _isLoading = true;
-  String? _errorMessage;
   RecipeModel? _recipe;
+  bool _isLoading = true;
+  bool _isFavorite = false;
 
   @override
   void initState() {
     super.initState();
-    _fetchRecipeDetail();
+    _loadRecipeDetails();
+    _checkIfFavorite();
   }
 
-  Future<void> _fetchRecipeDetail() async {
+  Future<void> _loadRecipeDetails() async {
     try {
-      final result = await _apiService.fetchRecipeDetail(widget.recipeId);
+      final recipe = await _apiService.fetchRecipeDetail(widget.recipeId);
       if (!mounted) return;
-
       setState(() {
-        _recipe = result;
+        _recipe = recipe;
         _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
-
       setState(() {
-        _errorMessage = 'Gagal memuat detail resep';
         _isLoading = false;
       });
+      // Handle error, e.g., show a snackbar
+    }
+  }
+
+  Future<void> _checkIfFavorite() async {
+    final isFav = await _firestoreService.isFavorite(widget.recipeId);
+    if (!mounted) return;
+    setState(() {
+      _isFavorite = isFav;
+    });
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (_recipe == null) return;
+
+    setState(() {
+      _isFavorite = !_isFavorite;
+    });
+
+    try {
+      if (_isFavorite) {
+        await _firestoreService.addFavorite(_recipe!);
+      } else {
+        await _firestoreService.removeFavorite(widget.recipeId);
+      }
+    } catch (e) {
+      // Revert state if Firebase operation fails
+      setState(() {
+        _isFavorite = !_isFavorite;
+      });
+      // Optionally, show an error message
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
-    if (_errorMessage != null || _recipe == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(_errorMessage ?? 'Resep tidak ditemukan')),
-      );
-    }
-
-    final recipe = _recipe!;
-
     return Scaffold(
       appBar: AppBar(
-        title: Text(recipe.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(_recipe?.name ?? 'Loading...'),
+        actions: [
+          if (_recipe != null)
+            IconButton(
+              icon: Icon(
+                _isFavorite ? Icons.favorite : Icons.favorite_border,
+                color: _isFavorite ? Colors.red : null,
+              ),
+              onPressed: _toggleFavorite,
+              tooltip: 'Toggle Favorite',
+            ),
+        ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// 🖼️ IMAGE
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.network(
-                recipe.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) {
-                  return Container(
-                    color: Colors.grey.shade200,
-                    child: const Center(
-                      child: Icon(
-                        Icons.image_not_supported,
-                        size: 48,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  );
-                },
-              ),
+      body: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_recipe == null) {
+      return const Center(child: Text('Recipe not found.'));
+    }
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Image.network(_recipe!.imageUrl, fit: BoxFit.cover, height: 250),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _recipe!.name,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 8),
+                Text('Total Time: ${_recipe!.totalTime} min'),
+                const SizedBox(height: 16),
+                const Text(
+                  'Ingredients',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(_recipe!.ingredients.join('\n')),
+                const SizedBox(height: 16),
+                const Text(
+                  'Instructions',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(_recipe!.steps.join('\n\n')),
+              ],
             ),
-
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// 🍽️ TITLE
-                  Text(
-                    recipe.name,
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  /// ⏱️ TIME
-                  Row(
-                    children: [
-                      const Icon(Icons.timer_outlined, size: 18),
-                      const SizedBox(width: 4),
-                      Text('${recipe.totalTime} menit'),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  /// 🧾 DESCRIPTION
-                  if (recipe.description.isNotEmpty)
-                    Text(
-                      recipe.description,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-
-                  const SizedBox(height: 24),
-
-                  /// 🥕 INGREDIENTS
-                  Text(
-                    'Bahan-bahan',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  ...recipe.ingredients.map(
-                    (ingredient) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('• '),
-                          Expanded(child: Text(ingredient)),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  /// 🍳 STEPS
-                  Text(
-                    'Langkah-langkah',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  ...recipe.steps.asMap().entries.map(
-                    (entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${entry.key + 1}. '),
-                          Expanded(child: Text(entry.value)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

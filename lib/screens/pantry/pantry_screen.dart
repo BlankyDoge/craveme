@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../models/recipe_model.dart';
+import '../../services/tasty_api_service.dart';
+import '../recipe/recipe_detail_screen.dart';
+
 class PantryScreen extends StatefulWidget {
   const PantryScreen({super.key});
 
@@ -8,28 +12,44 @@ class PantryScreen extends StatefulWidget {
 }
 
 class _PantryScreenState extends State<PantryScreen> {
-  final TextEditingController _ingredientController = TextEditingController();
-  final List<String> _ingredients = [];
+  final TextEditingController _ingredientsController = TextEditingController();
+  final TastyApiService _apiService = TastyApiService();
 
-  void _addIngredient() {
-    final text = _ingredientController.text.trim();
-    if (text.isEmpty) return;
+  List<RecipeModel> _recipes = [];
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  Future<void> _findRecipes() async {
+    final query = _ingredientsController.text.trim();
+    if (query.isEmpty) return;
 
     setState(() {
-      _ingredients.add(text);
-      _ingredientController.clear();
+      _isLoading = true;
+      _errorMessage = null;
+      _recipes = []; // Clear previous results
     });
-  }
 
-  void _removeIngredient(int index) {
-    setState(() {
-      _ingredients.removeAt(index);
-    });
+    try {
+      final results = await _apiService.searchRecipes(query);
+      if (!mounted) return;
+
+      setState(() {
+        _recipes = results;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorMessage = 'Failed to find recipes. Please try again.';
+        _isLoading = false;
+      });
+    }
   }
 
   @override
   void dispose() {
-    _ingredientController.dispose();
+    _ingredientsController.dispose();
     super.dispose();
   }
 
@@ -38,68 +58,96 @@ class _PantryScreenState extends State<PantryScreen> {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          /// 🧺 TITLE
-          Text('Pantry Mode', style: Theme.of(context).textTheme.headlineLarge),
-
+          // INPUT INGREDIENTS & SEARCH BUTTON
+          TextField(
+            controller: _ingredientsController,
+            decoration: const InputDecoration(
+              hintText: 'chicken, onion, garlic...',
+              prefixIcon: Icon(Icons.search),
+            ),
+            onSubmitted: (_) => _findRecipes(),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: _findRecipes,
+            child: const Text('Find Recipes'),
+          ),
+          const SizedBox(height: 24),
+          const Divider(),
           const SizedBox(height: 8),
 
-          Text(
-            'Masukkan bahan yang kamu punya',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-
-          const SizedBox(height: 24),
-
-          /// ➕ INPUT INGREDIENT
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _ingredientController,
-                  decoration: const InputDecoration(
-                    hintText: 'Contoh: telur, bawang, nasi',
-                  ),
-                  onSubmitted: (_) => _addIngredient(),
-                ),
-              ),
-              const SizedBox(width: 12),
-              ElevatedButton(
-                onPressed: _addIngredient,
-                child: const Text('Tambah'),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          /// 📋 INGREDIENT LIST
+          // RESULTS
           Expanded(
-            child: _ingredients.isEmpty
-                ? Center(
-                    child: Text(
-                      'Belum ada bahan',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: _ingredients.length,
-                    itemBuilder: (context, index) {
-                      return Card(
-                        child: ListTile(
-                          title: Text(_ingredients[index]),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => _removeIngredient(index),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+            child: _buildResults(),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildResults() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Text(_errorMessage!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red)),
+        ),
+      );
+    }
+
+    if (_recipes.isEmpty) {
+      return const Center(
+        child: Text(
+          'Found recipes will appear here.',
+          style: TextStyle(color: Colors.grey),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      itemCount: _recipes.length,
+      itemBuilder: (context, index) {
+        final recipe = _recipes[index];
+        return Card(
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          child: ListTile(
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                recipe.imageUrl,
+                width: 80,
+                height: 80,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  width: 80,
+                  height: 80,
+                  color: Colors.grey.shade200,
+                  child: const Icon(Icons.restaurant_menu),
+                ),
+              ),
+            ),
+            title: Text(recipe.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+              '${recipe.totalTime} min',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => RecipeDetailScreen(recipeId: recipe.id),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

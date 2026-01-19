@@ -1,78 +1,84 @@
 import 'package:flutter/material.dart';
 
 import '../../models/recipe_model.dart';
+import '../../services/firestore_service.dart';
 import '../recipe/recipe_detail_screen.dart';
 
-class FavoritesScreen extends StatelessWidget {
+class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
 
   @override
+  State<FavoritesScreen> createState() => _FavoritesScreenState();
+}
+
+class _FavoritesScreenState extends State<FavoritesScreen> {
+  final FirestoreService _firestoreService = FirestoreService();
+
+  @override
   Widget build(BuildContext context) {
-    // 🔴 Dummy favorites (nanti ganti Firestore / Provider)
-    final List<RecipeModel> favoriteRecipes = [];
+    return StreamBuilder<List<RecipeModel>>(
+      stream: _firestoreService.getFavoriteRecipes(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          /// ❤️ TITLE
-          Text(
-            'Resep Favorit',
-            style: Theme.of(context).textTheme.headlineLarge,
-          ),
+        if (snapshot.hasError) {
+          return Center(child: Text("Error: ${snapshot.error}"));
+        }
 
-          const SizedBox(height: 16),
+        final favoriteRecipes = snapshot.data;
 
-          /// 📋 CONTENT
-          Expanded(
-            child: favoriteRecipes.isEmpty
-                ? Center(
-                    child: Text(
-                      'Belum ada resep favorit',
-                      style: Theme.of(context).textTheme.bodyMedium,
+        if (favoriteRecipes == null || favoriteRecipes.isEmpty) {
+          return const Center(
+            child: Text(
+              'Your favorite recipes will appear here.',
+              style: TextStyle(color: Colors.grey),
+            ),
+          );
+        }
+
+        return ListView.builder(
+          padding: const EdgeInsets.all(8),
+          itemCount: favoriteRecipes.length,
+          itemBuilder: (context, index) {
+            final recipe = favoriteRecipes[index];
+            return Card(
+              margin: const EdgeInsets.symmetric(vertical: 8),
+              child: ListTile(
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    recipe.imageUrl,
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 80,
+                      height: 80,
+                      color: Colors.grey.shade200,
+                      child: const Icon(Icons.restaurant_menu),
                     ),
-                  )
-                : ListView.builder(
-                    itemCount: favoriteRecipes.length,
-                    itemBuilder: (context, index) {
-                      final recipe = favoriteRecipes[index];
-
-                      return Card(
-                        child: ListTile(
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              recipe.imageUrl,
-                              width: 56,
-                              height: 56,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  const Icon(Icons.image_not_supported),
-                            ),
-                          ),
-                          title: Text(recipe.name),
-                          subtitle: Text('${recipe.totalTime} menit'),
-                          trailing: const Icon(
-                            Icons.favorite,
-                            color: Colors.red,
-                          ),
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    RecipeDetailScreen(recipeId: recipe.id),
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    },
                   ),
-          ),
-        ],
-      ),
+                ),
+                title: Text(recipe.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  '${recipe.totalTime} min',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => RecipeDetailScreen(recipeId: recipe.id),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

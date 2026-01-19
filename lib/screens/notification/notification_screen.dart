@@ -5,22 +5,22 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 🔔 Dummy notification (nanti bisa dari Firebase / FCM)
+    // Dummy notification (nanti bisa dari Firebase / FCM)
     final List<_NotificationItem> notifications = [
       _NotificationItem(
-        title: 'Resep Baru!',
-        message: 'Coba resep Ayam Goreng Crispy terbaru.',
-        time: '5 menit lalu',
+        title: 'New Recipe!',
+        message: 'Try this new recipe for dinner.',
+        time: '5 minute ago',
       ),
       _NotificationItem(
-        title: 'Favoritmu',
-        message: 'Resep favoritmu sedang trending!',
-        time: '1 jam lalu',
+        title: 'Your Favorite Recipe',
+        message: 'Your favorite recipe is trending!',
+        time: '1 hour ago',
       ),
       _NotificationItem(
         title: 'Pantry Mode',
-        message: 'Kamu bisa buat 3 resep dari bahanmu.',
-        time: 'Hari ini',
+        message: 'You can now add ingredients to your pantry.',
+        time: 'Today',
       ),
     ];
 
@@ -29,17 +29,20 @@ class NotificationScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// 🔔 TITLE
-          Text('Notifikasi', style: Theme.of(context).textTheme.headlineLarge),
+          /// TITLE
+          Text(
+            'Notifications',
+            style: Theme.of(context).textTheme.headlineLarge,
+          ),
 
           const SizedBox(height: 16),
 
-          /// 📋 LIST
+          /// LIST
           Expanded(
             child: notifications.isEmpty
                 ? Center(
                     child: Text(
-                      'Tidak ada notifikasi',
+                      'No notifications yet.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   )
