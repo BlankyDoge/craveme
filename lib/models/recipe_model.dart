@@ -1,4 +1,6 @@
-class RecipeModel {
+import 'package:equatable/equatable.dart';
+
+class RecipeModel extends Equatable {
   final int id;
   final String name;
   final String imageUrl;
@@ -7,7 +9,7 @@ class RecipeModel {
   final List<String> ingredients;
   final List<String> steps;
 
-  RecipeModel({
+  const RecipeModel({
     required this.id,
     required this.name,
     required this.imageUrl,
@@ -17,19 +19,42 @@ class RecipeModel {
     required this.steps,
   });
 
-  /// Factory untuk parsing data dari API Tasty
+  @override
+  List<Object?> get props => [id];
+
+  /// Factory untuk parsing data dari API Tasty atau Firestore
   factory RecipeModel.fromJson(Map<String, dynamic> json) {
+    // Cek apakah data berasal dari API (memiliki 'instructions') atau dari Firestore (memiliki 'steps')
+    final bool isFromApi = json.containsKey('instructions');
+
     return RecipeModel(
       id: json['id'] ?? 0,
       name: json['name'] ?? 'Tanpa nama',
       imageUrl: (json['thumbnail_url'] ?? '') as String,
       description: json['description'] ?? '',
-      totalTime: (json['total_time_minutes'] is int)
-          ? json['total_time_minutes']
+      totalTime: (json['total_time_minutes'] is num)
+          ? (json['total_time_minutes'] as num).toInt()
           : 0,
-      ingredients: _parseIngredients(json),
-      steps: _parseSteps(json),
+      ingredients: isFromApi
+          ? _parseIngredients(json)
+          : List<String>.from(json['ingredients'] ?? []),
+      steps: isFromApi
+          ? _parseSteps(json)
+          : List<String>.from(json['steps'] ?? []),
     );
+  }
+
+  /// Konversi objek RecipeModel menjadi Map untuk disimpan ke Firestore
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'thumbnail_url': imageUrl,
+      'description': description,
+      'total_time_minutes': totalTime,
+      'ingredients': ingredients,
+      'steps': steps,
+    };
   }
 
   static List<String> _parseIngredients(Map<String, dynamic> json) {

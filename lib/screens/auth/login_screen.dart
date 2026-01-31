@@ -34,10 +34,13 @@ class _LoginScreenState extends State<LoginScreen> {
         _errorMessage = e.message;
       });
     } finally {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _emailController.clear();
+          _passwordController.clear();
+        });
+      }
     }
   }
 
@@ -57,68 +60,58 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// 🍽️ APP TITLE
-              Text(
-                'CraveMe',
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
+              /// APP TITLE
+              Text('CraveMe', style: Theme.of(context).textTheme.headlineLarge),
               const SizedBox(height: 8),
               Text(
-                'Masuk untuk mulai masak',
+                'Please Login to Continue',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
 
               const SizedBox(height: 40),
 
-              /// 📧 EMAIL
+              /// EMAIL
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                ),
+                decoration: const InputDecoration(labelText: 'Email'),
               ),
 
               const SizedBox(height: 16),
 
-              /// 🔑 PASSWORD
+              /// PASSWORD
               TextField(
                 controller: _passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Password',
-                ),
+                decoration: const InputDecoration(labelText: 'Password'),
               ),
 
               const SizedBox(height: 24),
 
-              /// ❌ ERROR
+              /// ERROR
               if (_errorMessage != null)
-                Text(
-                  _errorMessage!,
-                  style: const TextStyle(color: Colors.red),
-                ),
+                Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
 
               const SizedBox(height: 24),
 
-              /// 🔓 LOGIN BUTTON
+              /// LOGIN BUTTON
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _login,
                   child: _isLoading
                       ? const CircularProgressIndicator()
-                      : const Text('Masuk'),
+                      : const Text('Login'),
                 ),
               ),
 
               const SizedBox(height: 16),
 
-              /// 📝 REGISTER
+              /// REGISTER
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Belum punya akun?'),
+                  const Text("Doesn't have an account?"),
                   TextButton(
                     onPressed: () {
                       Navigator.push(
@@ -128,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       );
                     },
-                    child: const Text('Daftar'),
+                    child: const Text('Sign Up'),
                   ),
                 ],
               ),

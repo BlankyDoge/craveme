@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "361685188596",
+    "project_id": "craveme-20dbb",
+    "storage_bucket": "craveme-20dbb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:361685188596:android:064c50dc333fdb097583a1",
+        "android_client_info": {
+          "package_name": "com.zee.craveme"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCykscv6gX-oouxSGdsgZY1zS-tRT1afNs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../models/recipe_model.dart';
 import '../../services/tasty_api_service.dart';
 
@@ -15,157 +14,220 @@ class RecipeDetailScreen extends StatefulWidget {
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   final TastyApiService _apiService = TastyApiService();
 
-  bool _isLoading = true;
-  String? _errorMessage;
   RecipeModel? _recipe;
+  bool _isLoading = true;
+  int _selectedTabIndex = 0; // 0 for Ingredients, 1 for Instructions
 
   @override
   void initState() {
     super.initState();
-    _fetchRecipeDetail();
+    _loadRecipeDetails();
   }
 
-  Future<void> _fetchRecipeDetail() async {
+  Future<void> _loadRecipeDetails() async {
     try {
-      final result = await _apiService.fetchRecipeDetail(widget.recipeId);
+      final recipe = await _apiService.fetchRecipeDetail(widget.recipeId);
       if (!mounted) return;
-
       setState(() {
-        _recipe = result;
+        _recipe = recipe;
         _isLoading = false;
       });
     } catch (e) {
       if (!mounted) return;
-
       setState(() {
-        _errorMessage = 'Gagal memuat detail resep';
         _isLoading = false;
       });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to load recipe: $e')));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
-    if (_errorMessage != null || _recipe == null) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(child: Text(_errorMessage ?? 'Resep tidak ditemukan')),
-      );
-    }
-
-    final recipe = _recipe!;
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(recipe.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            /// 🖼️ IMAGE
-            AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Image.network(
-                recipe.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) {
-                  return Container(
-                    color: Colors.grey.shade200,
-                    child: const Center(
-                      child: Icon(
-                        Icons.image_not_supported,
-                        size: 48,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  );
-                },
-              ),
+      appBar: AppBar(title: Text(_recipe?.name ?? 'Loading...')),
+      body: _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_recipe == null) {
+      return const Center(child: Text('Recipe not found.'));
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. Image with Frame/Padding and rounded corners
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16.0),
+            child: Image.network(
+              _recipe!.imageUrl,
+              fit: BoxFit.cover,
+              height: 250,
+              width: double.infinity,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 250,
+                  color: Colors.grey[300],
+                  child: const Icon(
+                    Icons.broken_image,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
+                );
+              },
             ),
+          ),
+          const SizedBox(height: 24),
 
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// 🍽️ TITLE
-                  Text(
-                    recipe.name,
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  /// ⏱️ TIME
-                  Row(
-                    children: [
-                      const Icon(Icons.timer_outlined, size: 18),
-                      const SizedBox(width: 4),
-                      Text('${recipe.totalTime} menit'),
-                    ],
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  /// 🧾 DESCRIPTION
-                  if (recipe.description.isNotEmpty)
-                    Text(
-                      recipe.description,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-
-                  const SizedBox(height: 24),
-
-                  /// 🥕 INGREDIENTS
-                  Text(
-                    'Bahan-bahan',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  ...recipe.ingredients.map(
-                    (ingredient) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('• '),
-                          Expanded(child: Text(ingredient)),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  /// 🍳 STEPS
-                  Text(
-                    'Langkah-langkah',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  ...recipe.steps.asMap().entries.map(
-                    (entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${entry.key + 1}. '),
-                          Expanded(child: Text(entry.value)),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          // 2. Recipe Name and Time
+          Text(
+            _recipe!.name,
+            style: Theme.of(
+              context,
+            ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          if (_recipe!.totalTime != null && _recipe!.totalTime! > 0)
+            Row(
+              children: [
+                const Icon(Icons.timer_outlined, size: 20, color: Colors.grey),
+                const SizedBox(width: 4),
+                Text(
+                  '${_recipe!.totalTime} min',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ],
             ),
-          ],
-        ),
+          const SizedBox(height: 24),
+
+          // 3. Toggle Buttons for Ingredients/Instructions
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => setState(() => _selectedTabIndex = 0),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: _selectedTabIndex == 0
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.transparent,
+                    foregroundColor: _selectedTabIndex == 0
+                        ? Theme.of(context).colorScheme.onPrimary
+                        : Theme.of(context).colorScheme.primary,
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  child: const Text('Ingredients'),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => setState(() => _selectedTabIndex = 1),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: _selectedTabIndex == 1
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.transparent,
+                    foregroundColor: _selectedTabIndex == 1
+                        ? Theme.of(context).colorScheme.onPrimary
+                        : Theme.of(context).colorScheme.primary,
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  child: const Text('Instructions'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // 4. Content based on selection
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: _selectedTabIndex == 0
+                ? _buildIngredientsList()
+                : _buildInstructionsList(),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildIngredientsList() {
+    if (_recipe!.ingredients.isEmpty) {
+      return const Center(child: Text('No ingredients available.'));
+    }
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _recipe!.ingredients.length,
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(
+                Icons.check_circle_outline,
+                size: 20,
+                color: Colors.green,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _recipe!.ingredients[index],
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildInstructionsList() {
+    if (_recipe!.steps.isEmpty) {
+      return const Center(child: Text('No instructions available.'));
+    }
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: _recipe!.steps.length,
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${index + 1}.',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _recipe!.steps[index],
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

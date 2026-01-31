@@ -50,19 +50,20 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCbMTQ0Dv88ivqZHCpicRxozcn0aOA_q6A',
-    appId: '1:648774369736:web:465ff99dc6d6034100c0fd',
-    messagingSenderId: '648774369736',
-    projectId: 'craveme-app',
-    authDomain: 'craveme-app.firebaseapp.com',
-    storageBucket: 'craveme-app.firebasestorage.app',
+    apiKey: 'AIzaSyCJWcB4bw9hrH7jSDc_y6IAiEcpvRMiPKE',
+    appId: '1:361685188596:web:45103f8a059355467583a1',
+    messagingSenderId: '361685188596',
+    projectId: 'craveme-20dbb',
+    authDomain: 'craveme-20dbb.firebaseapp.com',
+    storageBucket: 'craveme-20dbb.firebasestorage.app',
+    measurementId: 'G-FS7GVK7CCC',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAV5PfmnkqpmvOCuZFqPgTJ-8gZ5LCMPgM',
-    appId: '1:648774369736:android:89ca62e451311bff00c0fd',
-    messagingSenderId: '648774369736',
-    projectId: 'craveme-app',
-    storageBucket: 'craveme-app.firebasestorage.app',
+    apiKey: 'AIzaSyCykscv6gX-oouxSGdsgZY1zS-tRT1afNs',
+    appId: '1:361685188596:android:064c50dc333fdb097583a1',
+    messagingSenderId: '361685188596',
+    projectId: 'craveme-20dbb',
+    storageBucket: 'craveme-20dbb.firebasestorage.app',
   );
 }

@@ -1,4 +1,4 @@
-package com.example.myapp
+package com.zee.craveme
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Gagal memuat resep';
+        _errorMessage = 'Failed to fetch recipes';
         _isLoading = false;
       });
     }
@@ -48,9 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => RecipeDetailScreen(
-          recipeId: recipe.id,
-        ),
+        builder: (_) => RecipeDetailScreen(recipeId: recipe.id),
       ),
     );
   }
@@ -58,9 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (_errorMessage != null) {
@@ -81,10 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final recipe = _recipes[index];
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: RecipeCard(
-              recipe: recipe,
-              onTap: () => _openDetail(recipe),
-            ),
+            child: RecipeCard(recipe: recipe, onTap: () => _openDetail(recipe)),
           );
         },
       ),

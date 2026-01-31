@@ -14,17 +14,13 @@ class TastyApiService {
     'x-rapidapi-host': _baseHost,
   };
 
-  /// 🍽️ LIST RESEP (HOME)
+  /// LIST RESEP (HOME)
   Future<List<RecipeModel>> fetchRecipes() async {
-    final uri = Uri.https(
-      _baseHost,
-      '/recipes/list',
-      {
-        'from': '0',
-        'size': '20',
-        'tags': 'under_30_minutes',
-      },
-    );
+    final uri = Uri.https(_baseHost, '/recipes/list', {
+      'from': '0',
+      'size': '20',
+      'tags': 'under_30_minutes',
+    });
 
     final response = await http.get(uri, headers: _headers);
 
@@ -32,25 +28,18 @@ class TastyApiService {
       throw Exception('Failed to load recipes');
     }
 
-    final Map<String, dynamic> jsonData =
-        json.decode(response.body);
+    final Map<String, dynamic> jsonData = json.decode(response.body);
 
     final List results = jsonData['results'] ?? [];
 
-    return results
-        .map((item) => RecipeModel.fromJson(item))
-        .toList();
+    return results.map((item) => RecipeModel.fromJson(item)).toList();
   }
 
   /// 📄 DETAIL RESEP (DETAIL SCREEN)
   Future<RecipeModel> fetchRecipeDetail(int recipeId) async {
-    final uri = Uri.https(
-      _baseHost,
-      '/recipes/get-more-info',
-      {
-        'id': recipeId.toString(),
-      },
-    );
+    final uri = Uri.https(_baseHost, '/recipes/get-more-info', {
+      'id': recipeId.toString(),
+    });
 
     final response = await http.get(uri, headers: _headers);
 
@@ -58,9 +47,29 @@ class TastyApiService {
       throw Exception('Failed to load recipe detail');
     }
 
-    final Map<String, dynamic> jsonData =
-        json.decode(response.body);
+    final Map<String, dynamic> jsonData = json.decode(response.body);
 
     return RecipeModel.fromJson(jsonData);
+  }
+
+  /// 🍳 CARI RESEP (PANTRY SCREEN)
+  Future<List<RecipeModel>> searchRecipes(String query) async {
+    final uri = Uri.https(_baseHost, '/recipes/list', {
+      'from': '0',
+      'size': '20',
+      'q': query,
+    });
+
+    final response = await http.get(uri, headers: _headers);
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to search recipes');
+    }
+
+    final Map<String, dynamic> jsonData = json.decode(response.body);
+
+    final List results = jsonData['results'] ?? [];
+
+    return results.map((item) => RecipeModel.fromJson(item)).toList();
   }
 }

@@ -19,7 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _register() async {
     if (_passwordController.text != _confirmPasswordController.text) {
       setState(() {
-        _errorMessage = 'Password tidak sama';
+        _errorMessage = "Password doesn't match";
       });
       return;
     }
@@ -40,7 +40,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
     } on FirebaseAuthException catch (e) {
       setState(() {
-        _errorMessage = e.message ?? 'Registrasi gagal';
+        _errorMessage = e.message ?? 'Registration failed';
       });
     } finally {
       if (mounted) {
@@ -62,9 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Daftar Akun'),
-      ),
+      appBar: AppBar(title: const Text('Create Account')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -75,53 +73,46 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   const SizedBox(height: 24),
 
-                  /// 📧 EMAIL
+                  /// EMAIL
                   TextField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      hintText: 'Email',
-                    ),
+                    decoration: const InputDecoration(hintText: 'Email'),
                   ),
 
                   const SizedBox(height: 16),
 
-                  /// 🔒 PASSWORD
+                  /// PASSWORD
                   TextField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      hintText: 'Password',
-                    ),
+                    decoration: const InputDecoration(hintText: 'Password'),
                   ),
 
                   const SizedBox(height: 16),
 
-                  /// 🔒 CONFIRM PASSWORD
+                  /// CONFIRM PASSWORD
                   TextField(
                     controller: _confirmPasswordController,
                     obscureText: true,
                     decoration: const InputDecoration(
-                      hintText: 'Konfirmasi Password',
+                      hintText: 'Confirm Password',
                     ),
                   ),
 
                   const SizedBox(height: 16),
 
-                  /// ❌ ERROR MESSAGE
+                  /// ERROR MESSAGE
                   if (_errorMessage != null)
                     Text(
                       _errorMessage!,
-                      style: const TextStyle(
-                        color: Colors.red,
-                        fontSize: 14,
-                      ),
+                      style: const TextStyle(color: Colors.red, fontSize: 14),
                       textAlign: TextAlign.center,
                     ),
 
                   const SizedBox(height: 24),
 
-                  /// 🔘 REGISTER BUTTON
+                  /// REGISTER BUTTON
                   ElevatedButton(
                     onPressed: _isLoading ? null : _register,
                     child: _isLoading
@@ -133,17 +124,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Daftar'),
+                        : const Text('Sign Up'),
                   ),
 
                   const SizedBox(height: 24),
 
-                  /// 🔙 BACK TO LOGIN
+                  /// BACK TO LOGIN
                   TextButton(
                     onPressed: () {
                       Navigator.pop(context);
                     },
-                    child: const Text('Sudah punya akun? Login'),
+                    child: const Text('Have account? Login'),
                   ),
                 ],
               ),
