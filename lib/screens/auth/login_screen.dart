@@ -28,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      // ⬅️ AuthWrapper otomatis redirect
+      //AuthWrapper otomatis redirect
     } on FirebaseAuthException catch (e) {
       setState(() {
         _errorMessage = e.message;

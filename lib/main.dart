@@ -14,10 +14,9 @@ Future<void> main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Hanya aktifkan App Check untuk platform Android.
+  // Activate App Check
   if (defaultTargetPlatform == TargetPlatform.android) {
     await FirebaseAppCheck.instance.activate(
-      // Gunakan provider DEBUG jika dalam mode debug, jika tidak gunakan Play Integrity.
       androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
     );
   }
@@ -41,3 +40,4 @@ class CraveMeApp extends StatelessWidget {
     );
   }
 }
+/// ZELOFF©

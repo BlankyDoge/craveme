@@ -54,7 +54,7 @@ class FavoritesScreen extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text(
-                  recipe.totalTime != null ? '${recipe.totalTime} min' : 'N/A',
+                  '${recipe.totalTime} min',
                   style: TextStyle(color: Colors.grey.shade600),
                 ),
                 onTap: () {

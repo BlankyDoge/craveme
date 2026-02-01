@@ -1,6 +1,6 @@
-# myapp
+# craveme
 
-A new Flutter project.
+Recipe project.
 
 ## Getting Started
 

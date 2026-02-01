@@ -35,7 +35,7 @@ class TastyApiService {
     return results.map((item) => RecipeModel.fromJson(item)).toList();
   }
 
-  /// 📄 DETAIL RESEP (DETAIL SCREEN)
+  /// DETAIL RESEP (DETAIL SCREEN)
   Future<RecipeModel> fetchRecipeDetail(int recipeId) async {
     final uri = Uri.https(_baseHost, '/recipes/get-more-info', {
       'id': recipeId.toString(),
@@ -52,7 +52,7 @@ class TastyApiService {
     return RecipeModel.fromJson(jsonData);
   }
 
-  /// 🍳 CARI RESEP (PANTRY SCREEN)
+  /// CARI RESEP (PANTRY SCREEN)
   Future<List<RecipeModel>> searchRecipes(String query) async {
     final uri = Uri.https(_baseHost, '/recipes/list', {
       'from': '0',

@@ -5,7 +5,7 @@ class NotificationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Dummy notification (nanti bisa dari Firebase / FCM)
+    // masih dummy notification
     final List<_NotificationItem> notifications = [
       _NotificationItem(
         title: 'New Recipe!',
@@ -72,7 +72,7 @@ class NotificationScreen extends StatelessWidget {
   }
 }
 
-/// 🧱 MODEL INTERNAL (cukup di screen ini)
+/// MODEL INTERNAL (this screen only)
 class _NotificationItem {
   final String title;
   final String message;

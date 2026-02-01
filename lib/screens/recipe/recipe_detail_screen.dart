@@ -96,7 +96,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          if (_recipe!.totalTime != null && _recipe!.totalTime! > 0)
+          if (_recipe!.totalTime > 0)
             Row(
               children: [
                 const Icon(Icons.timer_outlined, size: 20, color: Colors.grey),

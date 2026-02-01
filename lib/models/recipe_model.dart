@@ -29,7 +29,7 @@ class RecipeModel extends Equatable {
 
     return RecipeModel(
       id: json['id'] ?? 0,
-      name: json['name'] ?? 'Tanpa nama',
+      name: json['name'] ?? 'No Name',
       imageUrl: (json['thumbnail_url'] ?? '') as String,
       description: json['description'] ?? '',
       totalTime: (json['total_time_minutes'] is num)
