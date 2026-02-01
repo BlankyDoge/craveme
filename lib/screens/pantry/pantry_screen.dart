@@ -141,7 +141,7 @@ class _PantryScreenState extends State<PantryScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => RecipeDetailScreen(recipeId: recipe.id),
+                  builder: (context) => RecipeDetailScreen(recipe: recipe),
                 ),
               );
             },

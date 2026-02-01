@@ -1,29 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import '../../providers/notification_provider.dart';
 
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});
 
+  String _formatTime(DateTime time) {
+    final now = DateTime.now();
+    final difference = now.difference(time);
+
+    if (difference.inSeconds < 60) {
+      return '${difference.inSeconds}s ago';
+    } else if (difference.inMinutes < 60) {
+      return '${difference.inMinutes}m ago';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours}h ago';
+    } else {
+      return DateFormat.yMMMd().format(time);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // masih dummy notification
-    final List<_NotificationItem> notifications = [
-      _NotificationItem(
-        title: 'New Recipe!',
-        message: 'Try this new recipe for dinner.',
-        time: '5 minute ago',
-      ),
-      _NotificationItem(
-        title: 'Your Favorite Recipe',
-        message: 'Your favorite recipe is trending!',
-        time: '1 hour ago',
-      ),
-      _NotificationItem(
-        title: 'Pantry Mode',
-        message: 'You can now add ingredients to your pantry.',
-        time: 'Today',
-      ),
-    ];
-
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -39,48 +38,37 @@ class NotificationScreen extends StatelessWidget {
 
           /// LIST
           Expanded(
-            child: notifications.isEmpty
-                ? Center(
+            child: Consumer<NotificationProvider>(
+              builder: (context, provider, child) {
+                if (provider.notifications.isEmpty) {
+                  return Center(
                     child: Text(
                       'No notifications yet.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                  )
-                : ListView.separated(
-                    itemCount: notifications.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
-                    itemBuilder: (context, index) {
-                      final item = notifications[index];
-
-                      return ListTile(
-                        leading: const Icon(Icons.notifications_outlined),
-                        title: Text(item.title),
-                        subtitle: Text(item.message),
-                        trailing: Text(
-                          item.time,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.copyWith(color: Colors.grey),
-                        ),
-                      );
-                    },
-                  ),
+                  );
+                }
+                return ListView.separated(
+                  itemCount: provider.notifications.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final item = provider.notifications[index];
+                    return ListTile(
+                      leading: const Icon(Icons.notifications_outlined),
+                      title: Text(item.title),
+                      subtitle: Text(item.message),
+                      trailing: Text(
+                        _formatTime(item.time),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ],
       ),
     );
   }
-}
-
-/// MODEL INTERNAL (this screen only)
-class _NotificationItem {
-  final String title;
-  final String message;
-  final String time;
-
-  _NotificationItem({
-    required this.title,
-    required this.message,
-    required this.time,
-  });
 }

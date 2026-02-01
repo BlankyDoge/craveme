@@ -47,9 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openDetail(RecipeModel recipe) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => RecipeDetailScreen(recipeId: recipe.id),
-      ),
+      MaterialPageRoute(builder: (_) => RecipeDetailScreen(recipe: recipe)),
     );
   }
 

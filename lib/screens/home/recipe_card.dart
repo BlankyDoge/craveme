@@ -99,7 +99,7 @@ class RecipeCard extends StatelessWidget {
                       color: isFavorited ? Colors.red : Colors.grey,
                     ),
                     onPressed: () {
-                      favoritesProvider.toggleFavorite(recipe);
+                      favoritesProvider.toggleFavorite(context, recipe);
                     },
                   ),
                 ],
