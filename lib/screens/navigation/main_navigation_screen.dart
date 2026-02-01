@@ -40,7 +40,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CraveMe'),
+        title: Image.asset(
+          'assets/icons/icon_text.png',
+          height: 35, // nyesuaiin height gambar
+        ),
         backgroundColor: primaryColor,
         foregroundColor: Colors.white,
         actions: [
